@@ -1,0 +1,9 @@
+../Core/Src/circular_buffer.c:21:6:circular_buffer_init	4	static
+../Core/Src/circular_buffer.c:33:13:buff_store_char	24	static
+../Core/Src/circular_buffer.c:46:6:buff_clear	16	static
+../Core/Src/circular_buffer.c:63:5:buffer_peak	16	static
+../Core/Src/circular_buffer.c:84:5:buffer_read	24	static
+../Core/Src/circular_buffer.c:110:6:buffer_write	24	static
+../Core/Src/circular_buffer.c:141:5:buffer_number_data	16	static
+../Core/Src/circular_buffer.c:156:13:get_first_char	16	static
+../Core/Src/circular_buffer.c:172:5:is_response	24	static
