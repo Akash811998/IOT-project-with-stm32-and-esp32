@@ -120,7 +120,7 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-	  buffer_send_string("Akash\n\r",ESP32_UART);
+	  buffer_send_string("dummi\n\r",ESP32_UART);
 	//  HAL_UART_Transmit(&huart1,(uint8_t*)"Akash\n\r", 0x08, 0xFFFF);
 	  HAL_Delay(1000);
     /* USER CODE END WHILE */
