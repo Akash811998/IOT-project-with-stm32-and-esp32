@@ -30,7 +30,7 @@ void circular_buffer_init()
 	__HAL_UART_ENABLE_IT(&huart2,UART_IT_RXNE);
 }
 
-static void buff_store_char(unsigned char c, circular_buffer *buff)
+void buff_store_char(unsigned char c, circular_buffer *buff)
 {
 	int loc = (uint32_t)(buff->head + 1) % UART_BUFFER_SIZE;
 
@@ -191,6 +191,25 @@ int is_response(char *str)
 		}
 	}
 	return -1;
+}
+
+//fucntionn to get a specified number of characters from a string
+void get_string(uint8_t num_of_chars,uint8_t* dest_buffer)
+{
+	for(int i=0;i<num_of_chars;i++)
+	{
+		HAL_Delay(100);
+		dest_buffer[i] =buffer_read(VCOM_UART);
+	}
+}
+
+//fucntion to send a string to the buffer
+void buffer_send_string(const char *s, portType uart)
+{
+	while(*s!='\0')
+	{
+		buffer_write(uart, *s++);
+	}
 }
 
 

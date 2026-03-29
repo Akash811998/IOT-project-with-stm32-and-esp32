@@ -110,13 +110,18 @@ int main(void)
   SCB->CPACR |= (1<<21);
   SCB->CPACR |= (1<<22);
   SCB->CPACR |= (1<<23);
+
+  circular_buffer_init();
   /* USER CODE END 2 */
+
+
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-	  printf("Akash\n\r");
+	  buffer_send_string("Akash\n\r",ESP32_UART);
+	//  HAL_UART_Transmit(&huart1,(uint8_t*)"Akash\n\r", 0x08, 0xFFFF);
 	  HAL_Delay(1000);
     /* USER CODE END WHILE */
 

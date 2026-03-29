@@ -20,13 +20,17 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "stm32f4xx_it.h"
+#include "circular_buffer.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
 /* USER CODE BEGIN TD */
-
+extern circular_buffer *_vcom_rx_buffer;
+extern circular_buffer *_esp32_rx_buffer;
+extern circular_buffer *_vcom_tx_buffer;
+extern circular_buffer *_esp32_tx_buffer;
 /* USER CODE END TD */
 
 /* Private define ------------------------------------------------------------*/
@@ -207,9 +211,30 @@ void USART1_IRQHandler(void)
   /* USER CODE BEGIN USART1_IRQn 0 */
 
   /* USER CODE END USART1_IRQn 0 */
-  HAL_UART_IRQHandler(&huart1);
-  /* USER CODE BEGIN USART1_IRQn 1 */
+  //HAL_UART_IRQHandler(&huart1);
 
+
+
+  /* USER CODE BEGIN USART1_IRQn 1 */
+	//Receive
+	if(((USART1->SR & USART_SR_RXNE) != 0) && ((USART1->SR & USART_CR1_RXNEIE) !=0))
+	{
+		unsigned char c=  USART1->DR;
+		buff_store_char(c, _esp32_rx_buffer); //store the received character in the ESP buffer
+	}
+
+	//Transmit
+	if(((USART1->SR & USART_SR_TXE) != 0) && ((USART1->SR & USART_CR1_TXEIE) !=0))
+	{
+		if(_esp32_tx_buffer->tail == _esp32_tx_buffer->head)
+			__HAL_UART_DISABLE_IT(&huart1,UART_IT_TXE);
+		else
+		{
+			unsigned char c = _esp32_tx_buffer->buffer[_esp32_tx_buffer->tail];
+			_esp32_tx_buffer->tail = (uint32_t)(_esp32_tx_buffer->tail + 1) % UART_BUFFER_SIZE;
+			USART1->DR = c;
+		}
+	}
   /* USER CODE END USART1_IRQn 1 */
 }
 
@@ -221,9 +246,27 @@ void USART2_IRQHandler(void)
   /* USER CODE BEGIN USART2_IRQn 0 */
 
   /* USER CODE END USART2_IRQn 0 */
-  HAL_UART_IRQHandler(&huart2);
+ // HAL_UART_IRQHandler(&huart2);
   /* USER CODE BEGIN USART2_IRQn 1 */
+	//Receive
+	if(((USART2->SR & USART_SR_RXNE) != 0) && ((USART2->SR & USART_CR1_RXNEIE) !=0))
+	{
+		unsigned char c=  USART2->DR;
+		buff_store_char(c, _vcom_rx_buffer); //store the received character in the ESP buffer
+	}
 
+	//Transmit
+	if(((USART2->SR & USART_SR_TXE) != 0) && ((USART2->SR & USART_CR1_TXEIE) !=0))
+	{
+		if(_vcom_tx_buffer->tail == _vcom_tx_buffer->head)
+			__HAL_UART_DISABLE_IT(&huart2,UART_IT_TXE);
+		else
+		{
+			unsigned char c = _vcom_tx_buffer->buffer[_vcom_tx_buffer->tail];
+			_vcom_tx_buffer->tail = (uint32_t)(_vcom_tx_buffer->tail + 1) % UART_BUFFER_SIZE;
+			USART2->DR = c;
+		}
+	}
   /* USER CODE END USART2_IRQn 1 */
 }
 
